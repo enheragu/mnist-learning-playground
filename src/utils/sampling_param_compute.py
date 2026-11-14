@@ -2,6 +2,7 @@
 # encoding: utf-8
 
 import numpy as np
+from scipy.stats import norm
 from utils.log_utils import log
 
 
@@ -17,8 +18,10 @@ def compute_sampling_error_curve(data, sample_sizes, method='analytical', n_iter
     method = method.lower()
     if method not in ['analytical', 'bootstrap', 'montecarlo']:
         raise ValueError(f"Unknown method '{method}'. Expected one of: analytical, bootstrap, montecarlo")
-    if parameter not in ['mean', 'std']:
-        raise ValueError(f"Unknown parameter '{parameter}'. Expected one of: mean, std")
+    if parameter not in ['mean', 'std', 'p90']:
+        raise ValueError(f"Unknown parameter '{parameter}'. Expected one of: mean, std, p90")
+    # 'p90' is the 90th percentile of the normal distribution fitted to the sample, mean + z_0.9 * std (ddof=1)
+    z_90 = norm.ppf(0.9)
 
 
     if method == 'analytical':
@@ -27,6 +30,10 @@ def compute_sampling_error_curve(data, sample_sizes, method='analytical', n_iter
         for n_samples in sample_sizes:
             if parameter == 'mean':
                 std_error = sigma / np.sqrt(n_samples)
+            elif parameter == 'p90':
+                # Large-N normal approximation, sigma / sqrt(n) * sqrt(1 + z^2 / 2): the expression of Bland and Altman
+                # (1986) for the limits of agreement (mean +- 2 sd), with z_0.9 in place of 2
+                std_error = np.nan if n_samples < 2 else sigma / np.sqrt(n_samples) * np.sqrt(1 + z_90 ** 2 / 2)
             else:
                 if n_samples < 2:
                     std_error = np.nan
@@ -39,7 +46,7 @@ def compute_sampling_error_curve(data, sample_sizes, method='analytical', n_iter
 
     estimates = []
     for n_samples in sample_sizes:
-        if n_samples < 2 and parameter == 'std':
+        if n_samples < 2 and parameter in ('std', 'p90'):
             estimates.append(np.nan)
             continue
         if method == 'bootstrap':
@@ -51,6 +58,8 @@ def compute_sampling_error_curve(data, sample_sizes, method='analytical', n_iter
         
         if parameter == 'mean':
             sample_estimates = np.mean(sampled_values, axis=1)
+        elif parameter == 'p90':
+            sample_estimates = np.mean(sampled_values, axis=1) + z_90 * np.std(sampled_values, axis=1, ddof=1)
         else: # parameter == 'std'
             sample_estimates = np.std(sampled_values, axis=1, ddof=1)
         

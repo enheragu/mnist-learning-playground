@@ -383,10 +383,10 @@ def plot_all_sampling_errors(metrics_data,
                              close_plot=True):
     metric_label = _METRIC_LABEL.get(metric, metric)
     for sampling_method in ['analytical', 'bootstrap', 'montecarlo']:
-        for parameter in ['mean', 'std']:
-            parameter_label = 'mean' if parameter == 'mean' else 'standard deviation'
-            # The analytical curve of the standard deviation is a large-N approximation (compute_sampling_error_curve)
-            method_note = ' (large-N approximation)' if sampling_method == 'analytical' and parameter == 'std' else ''
+        for parameter in ['mean', 'std', 'p90']:
+            parameter_label = {'mean': 'mean', 'std': 'standard deviation', 'p90': 'fitted 90th percentile'}[parameter]
+            # The analytical curves of the standard deviation and the P90 are large-N approximations (compute_sampling_error_curve)
+            method_note = ' (large-N approximation)' if sampling_method == 'analytical' and parameter != 'mean' else ''
             plot_sampling_graph(
                 metrics_data=metrics_data,
                 analysis_path=analysis_path,
@@ -398,8 +398,8 @@ def plot_all_sampling_errors(metrics_data,
                 n_iterations=n_iterations,
                 curve_method=compute_sampling_error_curve,
                 curve_kwargs={'parameter': parameter},
-                title_template=f'Sampling error of the {parameter_label}\n{{method_label}}{method_note}',
-                y_label=f'Sampling error ({metric_label}, points)',
+                title_template=f'Standard error of the {parameter_label}\n{{method_label}}{method_note}',
+                y_label=f'Standard error ({metric_label}, points)',
                 filename_prefix=f'sampling_error_{parameter}',
                 table_title_prefix=f'Sampling Errors ({parameter})',
                 close_plot=close_plot,

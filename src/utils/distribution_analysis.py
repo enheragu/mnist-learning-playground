@@ -2,7 +2,7 @@
 # encoding: utf-8
 
 import numpy as np
-from scipy.stats import norm, gamma, shapiro, kurtosis
+from scipy.stats import norm, gamma, shapiro, kurtosis, skew
 
 from utils.log_utils import log, logTable
 
@@ -65,7 +65,7 @@ def normalityTest(metrics_data,
     for model, data in metrics_data.items():
         metric_data[model] = [entry[metric] * unit_multiplier for entry in metrics_data[model].values()]
 
-    row_data = [['Model', 'Median (%)', 'Mean (%)', 'Kurtosis (Fisher)', 'Shapiro-Wilk: W', 'Shapiro-Wilk: p-value', 'Shapiro-Wilk: p-value without ties']]
+    row_data = [['Model', 'Median (%)', 'Mean (%)', 'Standard deviation (%)', 'Skewness', 'Kurtosis (Fisher)', 'Shapiro-Wilk: W', 'Shapiro-Wilk: p-value', 'Shapiro-Wilk: p-value without ties']]
     for model_name, data in metric_data.items():
         statistic, p_value = shapiro(data)
         kurt = kurtosis(data, fisher=True)
@@ -73,6 +73,8 @@ def normalityTest(metrics_data,
             f"{model_name} (n={len(data)})",
             f"{np.median(data):.3f}",
             f"{np.mean(data):.3f}",
+            f"{np.std(data, ddof=1):.3f}",
+            f"{skew(data):.3f}",
             f"{kurt:.4f}",
             f"{statistic:.4f}",
             formatPvalue(p_value),
@@ -85,7 +87,7 @@ def normalityTest(metrics_data,
         row_data,
         f"{analysis_path}/tables",
         f"{metric.title()} Normality test{title_suffix}",
-        colalign=['left', 'right', 'right', 'right', 'right', 'right', 'right']
+        colalign=['left'] + ['right'] * 8
     )
 
 

@@ -12,6 +12,12 @@ Versioning note: minor releases mark visible feature jumps; patch releases cover
 maintenance updates, including docs polish that does not change behavior. Versions prior to 1.0.0
 were reconstructed from the git history, with each tag on the last commit of its version.
 
+## [Unreleased]
+- Figures: the sampling-error figures are titled and labelled as the standard error, which is what they plot.
+- Figures: the nodes of the ablation decision trees label their two probabilities as MC (Monte Carlo) and BS (Bootstrap), as in the CPC18 study.
+- Feature: the normality table also gives the standard deviation and the skewness of each model.
+- Feature: the sampling-error curves also cover the fitted 90th percentile, the statistic the article recommends, by Bootstrap, Monte Carlo and its analytical approximation.
+
 ## [1.0.2](https://github.com/enheragu/mnist-learning-playground/releases/tag/v1.0.2) - 2026-11-06
 - Feature: export of the data files of the MLV Tools viewer from the deposit, so the viewer shows the same valid YOLOv8 runs and complete ablation iterations as the article, in the order of its figures.
 

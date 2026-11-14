@@ -2,7 +2,7 @@
 
 Usage: python3 ablation_trees_tikz.py <trees_llvip.json> <trees_mnist.json> <out_dir>
 Writes one tikzpicture per tree (fig_tree_*.tex); the node styles build on archblock (fig_tikz_styles.tex). Each node gives the fraction of simulated ablation
-paths through it (Monte Carlo and Bootstrap); a leaf is the configuration the path ends in. Nodes on
+paths through it, labelled MC (Monte Carlo) and BS (Bootstrap); a leaf is the configuration the path ends in. Nodes on
 the route to the global best are green, the fixed start value is yellow. Checks before writing: the
 children of every node add up to the node, and the global-best leaf equals the probability of
 reaching the global best.
@@ -30,7 +30,7 @@ TREES = [  # output name, json, start factor, start value
 COL_GAP = 2.0    # cm between the left edges of two columns
 ROOT_GAP = 0.34  # cm between the start node (anchored east at x = 0) and the first column
 TRUNK = 0.16     # cm from a column to the vertical segment that feeds it
-ROW_GAP = 0.74   # cm between leaves
+ROW_GAP = 1.05   # cm between leaves (nodes with three lines)
 
 
 def label(factor, value, start=False):
@@ -144,7 +144,7 @@ def tikz(tree):
         style = "treestart" if n.get("start") else ("treebest" if n["best"] else "treenode")
         text = r"\\".join(rf"\textbf{{{part}}}" for part in n["label"].split("\n"))
         if n["mc"] is not None:
-            text += rf"\\{pct(n['mc'])} $\mid$ {pct(n['bs'])}\,\%"
+            text += rf"\\MC={pct(n['mc'])}\,\%\\BS={pct(n['bs'])}\,\%"
         anchor = "east" if n.get("start") else "west"
         lines.append(rf"  \node[{style}, anchor={anchor}] ({name}) at ({n['x']:.2f},{n['y']:.3f}) {{{text}}};")
         if parent is not None:
