@@ -34,11 +34,14 @@ def gamma_amplitude(data):
     return percentile_99_9 - percentile_0_1
 
 
-def shapiroPvalueWithoutTies(data, n_repeats=200, seed=0):
+def shapiroPvalueWithoutTies(data, n_repeats=20000, seed=0):
     """
         Shapiro-Wilk p-value of data that only takes discrete values, where the ties alone can make the test reject (the
         accuracy moves in steps of 0.01 points with 10,000 test images). Adds uniform noise of half the resolution and
         returns the median p-value of n_repeats draws. It has its own generator, so the global random state is untouched.
+        With 200 draws the median of the main runs moved by about 0.01 from one seed to another; 20,000 draws (about
+        11 s for 400 runs) leave its second figure stable, although a value close to a rounding boundary can still
+        depend on the seed.
     """
     data_array = np.asarray(data, dtype=float)
     unique_values = np.unique(np.round(data_array, 9))
@@ -53,6 +56,11 @@ def shapiroPvalueWithoutTies(data, n_repeats=200, seed=0):
 
 def formatPvalue(p_value):
     return f"{p_value:.4f}" if p_value >= 1e-4 else f"{p_value:.1e}"
+
+
+def formatPvalueWithoutTies(p_value):
+    # Two significant figures: even with 20,000 noise draws, the third one changes with the seed
+    return f"{p_value:#.2g}"
 
 
 def normalityTest(metrics_data,
@@ -78,7 +86,7 @@ def normalityTest(metrics_data,
             f"{kurt:.4f}",
             f"{statistic:.4f}",
             formatPvalue(p_value),
-            formatPvalue(shapiroPvalueWithoutTies(data)),
+            formatPvalueWithoutTies(shapiroPvalueWithoutTies(data)),
         ])
 
     log(f"\nSummary Table of {metric.title()} Shapiro-Wilk normality test:")
@@ -87,7 +95,8 @@ def normalityTest(metrics_data,
         row_data,
         f"{analysis_path}/tables",
         f"{metric.title()} Normality test{title_suffix}",
-        colalign=['left'] + ['right'] * 8
+        colalign=['left'] + ['right'] * 8,
+        keep_strings=[len(row_data[0]) - 1]  # the two figures of the p-value without ties, trailing zeros included
     )
 
 

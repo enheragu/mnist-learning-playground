@@ -16,6 +16,10 @@ raw_data/ folder:
                                    mAP of all classes, precision and recall of the person class.
   detection_ablation_table.csv     The valid LLVIP runs with the factors of the equalization ablation
                                    (fusion, visible and thermal equalization), one row per run.
+  mnist_gpu_cells.json             Replication across machines (schema mlv-cross-machine/1): the GPU
+                                   cells and, per condition, the accuracy (%) of every seed in every
+                                   cell, paired by position, with groups of identical initial and
+                                   final weights.
 
 Models and groups are written in the display order of the viewer: the MNIST models by architecture
 and then the batch size variants, and the YOLOv8 groups in the order of yolo_groups.csv, which is the
@@ -26,7 +30,9 @@ Usage, from the root of the repository:
     python3 scripts/export_web_data.py zenodo_export <mlv-tools>/raw_data
 """
 import csv
+import json
 import os
+import re
 import sys
 
 import pandas as pd
@@ -125,6 +131,71 @@ def export_yolo(export_dir, out_dir):
     print("wrote %s  (%d rows, %d conditions)" % (out, n, table.groupby(["fusion", "rgb_eq", "th_eq"]).ngroups))
 
 
+# Replication across machines (Subsection 3.4 and Appendix A.9 of the article): the conditions of
+# scripts/article/cross_machine.py, in that order, with the labels of the viewer
+GPU_CONDITIONS = {"SimplePerceptron": "Simple Perceptron", "HiddenLayerPerceptron": "Hidden Layer Perceptron",
+                  "CNN_3L": "CNN_3L", "DNN_6L": "DNN_6L", "CNN_14L": "CNN_14L", "CNN_14L_B10": "CNN_14L (batch size 10)"}
+# Architecture of each compute capability, as in Table A.7 of the article
+GPU_ARCHITECTURES = {"sm_60": "Pascal", "sm_75": "Turing", "sm_89": "Ada", "sm_120": "Blackwell"}
+# Comparisons of Appendix A.9: architectures with the same stack, and stacks on the same architecture
+GPU_CONTRASTS = {"hardware": ["C01", "C02", "C03"], "stack": [["C01", "C04"], ["C02", "C07"], ["C03", "C05"]]}
+DEPOSIT_DOI = "10.5281/zenodo.23977922"
+
+
+def _stack(torch):
+    """ "2.9.1+cu128" -> "torch 2.9.1, CUDA 12.8". """
+    version, cuda = torch.split("+cu")
+    return "torch %s, CUDA %s.%s" % (version, cuda[:-1], cuda[-1])
+
+
+def export_gpu_cells(export_dir, out_dir):
+    cells = _read(export_dir, "gpu_cells.csv")
+    trials = _read(export_dir, "gpu_trials.csv")
+    if trials.duplicated(["cell", "model", "seed"]).any():
+        raise SystemExit("gpu_trials.csv has two trials of the same seed, model and cell")
+    units = []
+    for r in cells.itertuples(index=False):
+        gpu = re.sub(r"^NVIDIA GeForce |-PCIE-\d+GB$", "", r.gpu)
+        units.append({"id": r.cell, "label": "%s · %s · %s" % (r.cell, gpu, _stack(r.torch)), "gpu": gpu,
+                      "gpu_name": r.gpu, "capability": r.capability,
+                      "architecture": "%s (%s)" % (GPU_ARCHITECTURES[r.capability], r.capability),
+                      "sm_count": int(r.sm_count), "stack": _stack(r.torch), "n_trials": int(r.n_trials)})
+
+    conditions = []
+    for model, label in GPU_CONDITIONS.items():
+        d = trials[trials["model"] == model]
+        model_cells = [c for c in cells["cell"] if (d["cell"] == c).any()]
+        seeds = sorted(int(s) for s in d["seed"].unique())
+        by_cell = {c: d[d["cell"] == c].set_index("seed") for c in model_cells}
+
+        def column(name, convert):
+            return {c: [convert(by_cell[c].at[s, name]) if s in by_cell[c].index else None for s in seeds]
+                    for c in model_cells}
+
+        def groups(name):
+            # Equal integers if and only if the hashes of the deposit are equal, numbered in order of appearance
+            seen = {}
+            return {c: [None if h is None else seen.setdefault(h, len(seen)) for h in hashes]
+                    for c, hashes in column(name, str).items()}
+
+        conditions.append({"id": model, "label": label, "experiment": None, "units": model_cells, "pairing": "seed",
+                           "seeds": seeds, "values": column("accuracy", lambda a: float(a) * 100),
+                           "final_group": groups("final_weights_sha256"), "init_group": groups("init_weights_sha256"),
+                           "epoch": column("best_epoch", int)})
+
+    doc = {"schema": "mlv-cross-machine/1", "study": "mnist_gpu", "article": "06 §3.4, Appendix A.9",
+           "configuration": None,
+           "source": {"deposit_doi": DEPOSIT_DOI, "files": ["gpu_cells.csv", "gpu_trials.csv"],
+                      "exporter": "mnist-learning-playground/scripts/export_web_data.py"},
+           "metric": {"key": "accuracy", "label": "Test accuracy", "unit": "%", "lowerIsBetter": False,
+                      "tail": {"percentile": 90, "fit": "empirical"}},
+           "units": units, "groups": [], "reference": None, "contrasts": GPU_CONTRASTS, "conditions": conditions}
+    out = os.path.join(out_dir, "mnist_gpu_cells.json")
+    with open(out, "w") as fh:
+        json.dump(doc, fh, ensure_ascii=False, separators=(",", ":"))
+    _report(out, {c["id"]: sum(v is not None for vals in c["values"].values() for v in vals) for c in conditions})
+
+
 def main():
     if len(sys.argv) != 3:
         raise SystemExit("usage: export_web_data.py <export_dir> <out_dir>")
@@ -132,6 +203,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     export_mnist(export_dir, out_dir)
     export_yolo(export_dir, out_dir)
+    export_gpu_cells(export_dir, out_dir)
 
 
 if __name__ == "__main__":

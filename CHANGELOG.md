@@ -13,10 +13,15 @@ maintenance updates, including docs polish that does not change behavior. Versio
 were reconstructed from the git history, with each tag on the last commit of its version.
 
 ## [Unreleased]
+- Docs: acknowledgments in the README, with the projects that fund the work (PID2023-149575OB-I00 and CIPROM/2024/8), the research group where it is developed, and a strip with the project periods and logos, as the funders ask for in the dissemination of results.
+- Docs: the affiliations in the citation metadata are in Spanish, as both universities ask for in publications.
+- Docs: `.zenodo.json` with the metadata of the Zenodo record and its related records (the release on GitHub and the data deposit of the article, which this code compiles), so that every release keeps them without editing the record by hand. `CITATION.cff` cannot hold them; Zenodo reads `.zenodo.json` instead, and GitHub still shows the citation of `CITATION.cff`.
 - Figures: the sampling-error figures are titled and labelled as the standard error, which is what they plot.
 - Figures: the nodes of the ablation decision trees label their two probabilities as MC (Monte Carlo) and BS (Bootstrap), as in the CPC18 study.
 - Feature: the normality table also gives the standard deviation and the skewness of each model.
+- Analysis: the p-value without ties of the normality tables is the median of 20,000 noise draws instead of 200 (new default of `shapiroPvalueWithoutTies`), because with 200 its second figure changed with the seed of the noise. It is printed with two significant figures, trailing zeros included, as the third one still changes with the seed.
 - Feature: the sampling-error curves also cover the fitted 90th percentile, the statistic the article recommends, by Bootstrap, Monte Carlo and its analytical approximation.
+- Feature: the data exported for MLV Tools include the replication across machines: the GPU cells and the accuracy of every seed in every cell, with the trials that share their initial or final weights, so that the viewer can show which results transfer between machines, as the article does.
 
 ## [1.0.2](https://github.com/enheragu/mnist-learning-playground/releases/tag/v1.0.2) - 2026-11-06
 - Feature: export of the data files of the MLV Tools viewer from the deposit, so the viewer shows the same valid YOLOv8 runs and complete ablation iterations as the article, in the order of its figures.

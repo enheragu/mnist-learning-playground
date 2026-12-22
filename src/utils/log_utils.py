@@ -61,10 +61,11 @@ def _boldLatexHeader(table_latex):
     return '\n'.join(lines)
 
 
-def logTable(row_data, output_path = None, filename = "", colalign = None, screen_log = True):
-
-    table_str = tabulate.tabulate(row_data, headers="firstrow", tablefmt="fancy_grid", colalign = colalign)
-    table_latex = tabulate.tabulate(row_data, headers="firstrow", tablefmt="latex", colalign = colalign)
+def logTable(row_data, output_path = None, filename = "", colalign = None, screen_log = True, keep_strings = False):
+    # keep_strings (True, or a list of column indices) prints already formatted values as they are; otherwise tabulate
+    # parses them as numbers and drops their trailing zeros
+    table_str = tabulate.tabulate(row_data, headers="firstrow", tablefmt="fancy_grid", colalign = colalign, disable_numparse = keep_strings)
+    table_latex = tabulate.tabulate(row_data, headers="firstrow", tablefmt="latex", colalign = colalign, disable_numparse = keep_strings)
     
     if screen_log:
         if filename != "":
