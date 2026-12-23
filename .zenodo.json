@@ -38,7 +38,7 @@
   "language": "eng",
   "related_identifiers": [
     {
-      "identifier": "https://github.com/enheragu/mnist-learning-playground/tree/v1.0.2",
+      "identifier": "https://github.com/enheragu/mnist-learning-playground/tree/v1.1.0",
       "relation": "isSupplementTo",
       "resource_type": "software",
       "scheme": "url"

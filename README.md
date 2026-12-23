@@ -33,7 +33,7 @@ The repository holds the code behind this article:
 > submitted for publication.
 
 - **Data deposit:** the results of every trial (MNIST and YOLOv8) are archived in Zenodo at
-  [doi.org/10.5281/zenodo.23977922](https://doi.org/10.5281/zenodo.23977922), public once the article is published,
+  [doi.org/10.5281/zenodo.23977922](https://doi.org/10.5281/zenodo.23977922),
   under the CC BY 4.0 license. Its README documents every field.
 - **MLV Tools:** interactive browser of the results, live at
   [enheragu.github.io/mlv-tools](https://enheragu.github.io/mlv-tools)

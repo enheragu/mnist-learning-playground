@@ -12,7 +12,7 @@ Versioning note: minor releases mark visible feature jumps; patch releases cover
 maintenance updates, including docs polish that does not change behavior. Versions prior to 1.0.0
 were reconstructed from the git history, with each tag on the last commit of its version.
 
-## [Unreleased]
+## [1.1.0](https://github.com/enheragu/mnist-learning-playground/releases/tag/v1.1.0) - 2026-12-23
 - Docs: acknowledgments in the README, with the projects that fund the work (PID2023-149575OB-I00 and CIPROM/2024/8), the research group where it is developed, and a strip with the project periods and logos, as the funders ask for in the dissemination of results.
 - Docs: the affiliations in the citation metadata are in Spanish, as both universities ask for in publications.
 - Docs: `.zenodo.json` with the metadata of the Zenodo record and its related records (the release on GitHub and the data deposit of the article, which this code compiles), so that every release keeps them without editing the record by hand. `CITATION.cff` cannot hold them; Zenodo reads `.zenodo.json` instead, and GitHub still shows the citation of `CITATION.cff`.
