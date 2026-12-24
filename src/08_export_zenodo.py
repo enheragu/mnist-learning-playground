@@ -66,7 +66,7 @@ _YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 ARTICLE_CITATION = ("Heredia-Aguado, E., Rujano, A., Ballesta, M., Valiente, D., "
                     "Gil, A. The Impact of Performance Variability on Neural "
                     "Network Evaluation and its Implications for Model Design. "
-                    "Manuscript submitted for publication.")
+                    "Preprint, arXiv:2612.38964, https://doi.org/10.48550/arXiv.2612.38964.")
 CODE_URL = "https://github.com/enheragu/mnist-learning-playground"
 
 # MNIST experiments, in the order of the manuscript.
@@ -784,7 +784,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", default=os.path.join(_REPO_ROOT, "zenodo_export"))
     parser.add_argument("--article", default=ARTICLE_CITATION,
-                        help="citation of the article (default: the manuscript as submitted)")
+                        help="citation of the article (default: the arXiv preprint)")
     parser.add_argument("--code-doi", default=None,
                         help="DOI of the archived code release, e.g. 10.5281/zenodo.NNNNNNN")
     args = parser.parse_args()

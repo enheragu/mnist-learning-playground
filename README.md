@@ -29,8 +29,9 @@ variance patterns are not simply an artifact of overfitting.
 The repository holds the code behind this article:
 
 > Heredia-Aguado, E., Rujano, A., Ballesta, M., Valiente, D., & Gil, A. *The Impact of Performance
-> Variability on Neural Network Evaluation and its Implications for Model Design*. Manuscript
-> submitted for publication.
+> Variability on Neural Network Evaluation and its Implications for Model Design*. Preprint,
+> arXiv:2612.38964,
+> [doi.org/10.48550/arXiv.2612.38964](https://doi.org/10.48550/arXiv.2612.38964).
 
 - **Data deposit:** the results of every trial (MNIST and YOLOv8) are archived in Zenodo at
   [doi.org/10.5281/zenodo.23977922](https://doi.org/10.5281/zenodo.23977922),
